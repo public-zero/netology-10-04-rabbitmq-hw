@@ -1,0 +1,53 @@
+services:
+  rabbitmq1:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq1
+    hostname: rabbitmq1
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: test
+      RABBITMQ_DEFAULT_PASS: test
+      RABBITMQ_ERLANG_COOKIE: rabbitmq-cookie
+    networks:
+      rabbitmq_cluster:
+        ipv4_address: 172.30.0.10
+    extra_hosts:
+      - "rabbitmq1:172.30.0.10"
+      - "rabbitmq2:172.30.0.11"
+    volumes:
+      - rabbitmq1_cluster_data:/var/lib/rabbitmq
+
+  rabbitmq2:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq2
+    hostname: rabbitmq2
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: test
+      RABBITMQ_DEFAULT_PASS: test
+      RABBITMQ_ERLANG_COOKIE: rabbitmq-cookie
+    networks:
+      rabbitmq_cluster:
+        ipv4_address: 172.30.0.11
+    extra_hosts:
+      - "rabbitmq1:172.30.0.10"
+      - "rabbitmq2:172.30.0.11"
+    volumes:
+      - rabbitmq2_cluster_data:/var/lib/rabbitmq
+
+networks:
+  rabbitmq_cluster:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  rabbitmq1_cluster_data: {}
+  rabbitmq2_cluster_data: {}
+
+
